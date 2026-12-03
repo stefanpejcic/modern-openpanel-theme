@@ -13,6 +13,10 @@ opencli config update template modern
 
 The command restarts the panel so the theme loads right away. You can also pick **Modern** in **OpenAdmin > Settings > OpenPanel > Theme**.
 
+## GitHub accounts
+
+On a panel that can connect GitHub accounts in the Git module (OpenPanel 2.0.33+), the Git page and the Git tab of the Site Manager show the accounts and let you pick a repository from a list. The theme reads them from `/git/github/accounts.json`; on a panel without that route the GitHub controls stay hidden and the pages work as before.
+
 ## What's inside
 
 The theme only holds the files it changes, every other page comes from the panel's built-in templates, so those keep following panel updates.
