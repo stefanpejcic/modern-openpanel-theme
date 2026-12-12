@@ -26,7 +26,7 @@
         <div><h3>{{.T.Get "File"}}</h3><p>{{.T.Get "A .sql dump from your computer."}}</p></div>
         <div class="op-field"><span class="op-label">{{.T.Get "Select File"}} <span class="is-danger">*</span></span>
             <label class="op-drop" x-data="{ over: false }" :class="{ 'is-picked': file, 'is-over': over }" @dragover="over = true" @dragleave="over = false" @drop="over = false">
-                <input type="file" name="db_file" accept=".sql" id="file" required aria-label="{{.T.Get "Select file to upload"}}" @change="file = $event.target.files[0] ? $event.target.files[0].name : ''">
+                <input type="file" name="db_file" accept=".sql,.gz" id="file" required aria-label="{{.T.Get "Select file to upload"}}" @change="file = $event.target.files[0] ? $event.target.files[0].name : ''">
                 <span class="op-drop-ico">{{template "op_icon" "upload"}}</span>
                 <span class="op-drop-text"><b x-text="file || {{toJSON (.T.Get "Choose a .sql file")}}">{{.T.Get "Choose a .sql file"}}</b><span x-text="file ? {{toJSON (.T.Get "Click or drop another file to replace it")}} : {{toJSON (.T.Get "or drag it here")}}">{{.T.Get "or drag it here"}}</span></span>
                 <button class="op-btn op-btn-ghost op-btn-sm op-drop-clear" type="button" x-show="file" x-cloak @click.prevent="file = ''; $el.parentElement.querySelector('input').value = ''">{{.T.Get "Remove"}}</button>

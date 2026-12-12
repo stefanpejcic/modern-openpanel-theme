@@ -25,7 +25,7 @@ function opEmailAccounts(c) {
             <p class="op-meta">{{.T.Get "Mailboxes for your domains, with quotas, filters and webmail."}}</p>
         </div>
         <div class="op-actions">
-            <a href="/emails/export" id="export_emails_csv" class="op-btn op-btn-secondary">{{template "op_icon" "download"}} {{.T.Get "Export"}}</a>
+            {{if and .UserAllowed.email_export .TotalCount}}<a href="/emails/export" id="export_emails_csv" class="op-btn op-btn-secondary">{{template "op_icon" "download"}} {{.T.Get "Export"}}</a>{{end}}
             {{if .Full}}
             <span class="op-em-newbtn"><a id="showAddEmailFormBtn" class="op-btn op-btn-primary" role="link" aria-disabled="true" aria-describedby="em-limit" tabindex="0">{{template "op_icon" "plus"}} {{.T.Get "New Email"}}</a><span class="op-em-tip" role="tooltip">{{.T.Get "Plan limit reached: %(used)s of %(limit)s email accounts used." "used" (print .TotalCount) "limit" (print .EmailLimit)}}</span></span>
             {{else}}
