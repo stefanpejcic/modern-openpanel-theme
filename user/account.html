@@ -143,11 +143,19 @@
 
         document.getElementById("show-hide-password").addEventListener("click", togglePasswordVisibility);
 
+        // Math.random can be predicted so it must not pick passwords
+        function randomInt(max) {
+            const limit = 4294967296 - (4294967296 % max);
+            const buf = new Uint32Array(1);
+            do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+            return buf[0] % max;
+        }
+
         function generateRandomPassword() {
             const characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?";
             let password = "";
             for (let i = 0; i < 12; i++) {
-                const randomIndex = Math.floor(Math.random() * characters.length);
+                const randomIndex = randomInt(characters.length);
                 password += characters.charAt(randomIndex);
             }
             return password;

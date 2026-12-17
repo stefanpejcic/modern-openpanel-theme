@@ -56,11 +56,14 @@ document.getElementById('fileUpload').addEventListener('change', function(event)
     const uploadText = document.getElementById('uploadText');
 
     if (files.length) {
-        uploadText.innerHTML = `
-            <ul class="text-sm list-disc pl-5 op-muted">
-                ${files.map(file => `<li>${file.name}</li>`).join('')}
-            </ul>
-        `;
+        const list = document.createElement('ul');
+        list.className = 'text-sm list-disc pl-5 op-muted';
+        files.forEach(file => {
+            const li = document.createElement('li');
+            li.textContent = file.name;
+            list.appendChild(li);
+        });
+        uploadText.replaceChildren(list);
     }
 });
 
