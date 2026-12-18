@@ -72,7 +72,7 @@ function opEmailAccounts(c) {
         </div></template>
     </section>
 
-    <section class="op-kpis" aria-label="{{.T.Get "Summary"}}">
+    <section class="op-kpis op-kpis-auto" aria-label="{{.T.Get "Summary"}}" x-data="{ sentHour: [] }" x-init="fetch('/emails/sent-this-hour').then(r => r.ok ? r.json() : null).then(d => { if (d && d.available) sentHour = d.counters }).catch(() => {})">
         <div class="op-kpi">
             <div class="op-kpi-label">{{template "op_icon" "mail"}} {{.T.Get "Accounts"}}</div>
             <div class="op-kpi-value">{{.TotalCount}}{{if .EmailLimit}} <small>/ {{.EmailLimit}}</small>{{end}}</div>
@@ -97,6 +97,15 @@ function opEmailAccounts(c) {
             <div class="op-kpi-note">{{if .AliasCount}}{{.T.Get "Forwarding to"}} {{.AliasInboxes}} {{if eq .AliasInboxes 1}}{{.T.Get "inbox"}}{{else}}{{.T.Get "inboxes"}}{{end}}{{else}}<a href="/emails/aliases/new">{{.T.Get "Add an alias"}}</a>{{end}}</div>
         </div>
         {{end}}
+        <template x-for="(c, i) in sentHour" :key="i">
+            <div class="op-kpi" data-sent-this-hour :title="sentHour.length === 1 ? {{toJSON (.T.Get "Each recipient counts as one email. All domains on your account share this limit.")}} : c.domains.join(', ')">
+                <div class="op-kpi-label">{{template "op_icon" "send"}} {{.T.Get "Emails this hour"}}</div>
+                <div class="op-kpi-value"><span x-text="c.used"></span> <small>/ <span x-text="c.limit"></span></small></div>
+                <div class="op-progress" :class="c.percent >= 100 ? 'is-danger' : c.percent >= 80 ? 'is-warning' : ''" role="progressbar" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="c.percent" aria-label="{{.T.Get "Hourly email limit used"}}"><span :style="'width:' + c.percent + '%'"></span></div>
+                <div class="op-kpi-note" x-show="c.percent < 100 && c.resets_in > 0" x-text="{{toJSON (.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in)"></div>
+                <div class="op-kpi-note is-warning" style="white-space: normal" x-show="c.percent >= 100">{{.T.Get "Hourly limit reached, new emails are rejected until it resets."}}</div>
+            </div>
+        </template>
     </section>
 
     <section class="op-card" aria-label="{{.T.Get "Email accounts"}}">

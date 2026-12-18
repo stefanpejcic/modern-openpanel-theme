@@ -115,6 +115,14 @@
             <div class="op-progress{{if ge .Pct 90}} is-danger{{else if ge .Pct 70}} is-warning{{end}}"><span style="width:{{.Pct}}%"></span></div>
         </a>
     {{end}}
+    {{if $root.UserAllowed.emails}}
+        {{/* loaded after the page, only on plans with an hourly limit */}}
+        <a class="op-kpi" id="plan_tile_emails_hour" href="/emails" x-data="{ c: null }" x-init="fetch('/emails/sent-this-hour').then(r => r.ok ? r.json() : null).then(d => { if (d && d.available) c = d.counters.sort((a, b) => b.percent - a.percent)[0] || null }).catch(() => {})" :title="c && c.resets_in ? {{toJSON ($.T.Get "resets in {n} min")}}.replace('{n}', c.resets_in) : ''" x-cloak x-show="c">
+            <div class="op-kpi-label">{{template "op_icon" "send"}} {{$root.T.Get "Emails this hour"}}</div>
+            <div class="op-kpi-value"><span x-text="c && c.used"></span> <small>/ <span x-text="c && c.limit"></span></small></div>
+            <div class="op-progress" :class="c && c.percent >= 100 ? 'is-danger' : c && c.percent >= 80 ? 'is-warning' : ''"><span :style="'width:' + (c ? c.percent : 0) + '%'"></span></div>
+        </a>
+    {{end}}
     </section>
 {{end}}
 
