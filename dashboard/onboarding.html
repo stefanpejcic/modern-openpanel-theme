@@ -355,7 +355,7 @@
                                 <template x-if="twofaSecret && !twofaEnabled">
                                     <div>
                                         <p class="op-meta op-mb">{{.T.Get "Scan the QR code with your 2FA app, then enter the 6-digit code below."}}</p>
-                                        <div class="flex justify-center my-3" id="onb_qrcode"></div>
+                                        <div class="flex justify-center my-3"><div class="op-twofa-qr" id="onb_qrcode"></div></div>
                                         <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6" x-model="twofaCode" placeholder="{{.T.Get "6-digit code"}}"
                                                class="op-input op-narrow">
                                     </div>
@@ -968,7 +968,7 @@ function onboardingWizard(opts) {
                 this.twofaOtpUri = data.otpauth_url;
                 this.$nextTick(() => {
                     document.getElementById('onb_qrcode').innerHTML = '';
-                    new QRCode(document.getElementById('onb_qrcode'), { text: this.twofaOtpUri, width: 160, height: 160 });
+                    new QRCode(document.getElementById('onb_qrcode'), { text: this.twofaOtpUri, width: 246, height: 246, correctLevel: QRCode.CorrectLevel.M });
                 });
                 this.error = '';
                 return false; // stay on this view: user must scan + enter code

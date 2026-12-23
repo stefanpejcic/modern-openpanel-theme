@@ -1719,7 +1719,7 @@ div:has(> main.op-scope) { min-width: 0; }
   .op-scan-finding { padding: 8px 0; font-size: 12px; }
   .op-scan-finding + .op-scan-finding { box-shadow: inset 0 1px 0 var(--color-raised); }
   .op-scan-finding > span { display: block; }
-  .op-twofa-qr { display: inline-flex; padding: 10px; border-radius: var(--op-radius-md); background: #ffffff; box-shadow: inset 0 0 0 1px var(--color-raised); }
+  .op-twofa-qr { display: inline-flex; padding: 20px; border-radius: var(--op-radius-md); background: #ffffff; box-shadow: inset 0 0 0 1px var(--color-raised); }
   .op-twofa-secret { margin: 8px 0 0; padding: 8px 12px; border-radius: var(--op-radius-sm); background: var(--color-inset); color: var(--color-heading); font-size: 13px; overflow-wrap: anywhere; white-space: pre-wrap; }
   .op-alert.hidden { display: none; }
   .op-login-ip { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }

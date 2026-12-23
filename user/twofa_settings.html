@@ -62,8 +62,10 @@
                   var otpUri = 'otpauth://totp/' + username + '?secret=' + otp_secret + '&issuer=' + encodeURIComponent('{{.TwofaIssuer}}');
                   var qrcode = new QRCode(document.getElementById('qrcode'), {
                     text: otpUri,
-                    width: 140,
-                    height: 140,
+                    width: 246,
+                    height: 246,
+                    // the default level H makes it too dense for phones to scan
+                    correctLevel: QRCode.CorrectLevel.M,
                   });
                 </script>
                 <p style="margin:12px 0 0"><a href="#" id="showLink" style="color:var(--color-accent-text)">{{.T.Get "Click here to display OTP code"}}</a></p>
