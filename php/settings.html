@@ -31,6 +31,67 @@
     </div>
     {{end}}
 
+    {{/* no .MayMerge check, OpenPanel before 2.1.4 doesn't have the field and answers the request with 404 */}}
+    <section id="php-merge" class="op-card" x-data="phpMerge()" x-show="moves.length" x-cloak aria-label="{{.T.Get "Run fewer PHP versions"}}" style="padding:16px 18px;margin-bottom:16px">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px">
+            <div>
+                <b>{{.T.Get "Run fewer PHP versions"}}</b>
+                <p class="op-hint" style="max-width:760px">{{.T.Get "Every PHP version in use runs in its own container. Moving these domains to a version you already use leaves one less in memory. Nothing changes until you confirm."}}</p>
+            </div>
+            <button type="button" class="op-btn op-btn-secondary op-btn-sm" @click="dismiss()" :disabled="busy" title="{{.T.Get "Dismiss"}}" aria-label="{{.T.Get "Dismiss"}}">{{template "op_icon" "x"}}</button>
+        </div>
+        <template x-for="m in moves" :key="m.from">
+            <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--color-raised)">
+                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+                    <div style="min-width:0">
+                        <b x-text="m.title"></b>
+                        <p class="op-mono" style="overflow-wrap:anywhere" x-text="m.domains.join(', ')"></p>
+                        <p class="op-hint" x-text="m.saving"></p>
+                    </div>
+                    <div style="display:flex;gap:8px">
+                        <button type="button" class="op-btn op-btn-secondary op-btn-sm" x-show="confirming !== m.from" @click="confirming = m.from" :disabled="busy">{{.T.Get "Move"}}</button>
+                        <button type="button" class="op-btn op-btn-secondary op-btn-sm" x-show="confirming === m.from" @click="confirming = ''" :disabled="busy">{{.T.Get "Cancel"}}</button>
+                        <button type="button" class="op-btn op-btn-primary op-btn-sm" x-show="confirming === m.from" @click="move(m)" :disabled="busy"><span x-text="busy ? {{toJSON (.T.Get "Moving...")}} : {{toJSON (.T.Get "Confirm")}}"></span></button>
+                    </div>
+                </div>
+                <template x-for="n in m.notes" :key="n.text">
+                    <p class="op-hint" style="margin-top:6px" :class="n.warning && 'is-warning'" x-text="n.text"></p>
+                </template>
+            </div>
+        </template>
+        <p class="op-hint" style="margin-top:12px">{{.T.Get "Test the sites after the move. To go back, pick the old version for the domain in the table below, it starts again on its own. An unused version is stopped within about an hour."}}</p>
+    </section>
+<script>
+function phpMerge() {
+    const KEY = 'php_merge_dismissed';
+    const id = (m) => m.from + '>' + m.to + ':' + m.domains.join(',');
+    const dismissed = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+    return {
+        moves: [], confirming: '', busy: false,
+        init() {
+            fetch('/php/domains/merge').then(r => r.ok ? r.json() : {}).then(d => {
+                const gone = dismissed();
+                this.moves = (d.suggestions || []).filter(m => !gone.includes(id(m)));
+            }).catch(() => {});
+        },
+        dismiss() {
+            try { localStorage.setItem(KEY, JSON.stringify(dismissed().concat(this.moves.map(id)).slice(-50))); } catch (e) {}
+            this.moves = [];
+        },
+        move(m) {
+            this.busy = true;
+            fetch('/php/domains/bulk', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf_token },
+                body: JSON.stringify({ action: 'version', value: m.to, items: m.domains })
+            })
+                .then(r => { if (!r.ok) throw new Error(); window.location.reload(); })
+                .catch(() => { this.busy = false; showToast({{toJSON (.T.Get "Error occurred during bulk action.")}}, 'error'); });
+        }
+    };
+}
+</script>
+
     <section class="op-card" aria-label="{{.T.Get "PHP version per domain"}}">
         <div class="op-toolbar"><label class="op-search">{{template "op_icon" "search"}}<input class="op-input" type="search" x-model="searchQuery" placeholder="{{.T.Get "Search domains"}}" aria-label="{{.T.Get "Search domains"}}"></label></div>
 {{template "bulk_open" (dict "T" .T "Table" "#php-domains-table" "Endpoint" "/php/domains/bulk")}}
