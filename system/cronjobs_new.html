@@ -123,7 +123,7 @@ function opNewCron(c) {
     {{if .Containers}}
     <div class="op-cf-grid">
         <form class="op-card op-cf-form" method="POST" action="/cronjobs/save" novalidate @submit="submit($event)" aria-label="{{.T.Get "Create Cron Job"}}"
-            data-busy="{{.T.Get "Scheduling the cron job"}}" data-busy-steps="{{.T.Get "Adding the job to crons.ini"}}|{{.T.Get "Reloading the cron container"}}" data-busy-leave="no">
+            data-busy="{{.T.Get "Scheduling the cron job"}}" data-busy-steps="{{.T.Get "Adding the job to crons.ini"}}" data-busy-leave="no">
             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
             <input type="hidden" name="schedule" :value="schedule()">
             <input type="hidden" name="container" :value="container">
@@ -153,9 +153,9 @@ function opNewCron(c) {
                             <template x-for="p in presets" :key="p[0]"><button type="button" role="radio" :aria-checked="(sel === p[0]).toString()" @click="pick(p[0])"><span x-text="p[1]"></span><small x-show="p[2]" x-text="p[2]"></small></button></template>
                         </div>
                         <div class="op-field" x-show="sel === 'custom'" x-cloak>
-                            <div class="op-cf-label-row"><label class="op-label" for="schedule">{{.T.Get "Cron expression"}}</label><a href="https://pkg.go.dev/github.com/robfig/cron#hdr-CRON_Expression_Format" target="_blank" rel="noopener">{{.T.Get "Expression Format"}} {{template "op_icon" "external"}}</a></div>
-                            <input class="op-input op-mono" id="schedule" x-ref="expr" x-model="expr" data-no-live-validate placeholder="0 30 2 * * *" autocomplete="off" spellcheck="false" :class="schedErr() && 'is-invalid'" :aria-invalid="(!!schedErr()).toString()">
-                            <span class="op-hint" x-show="!schedErr()">{{.T.Get "6 fields, seconds first: second minute hour day month weekday, or a descriptor like @every 2h."}}</span>
+                            <div class="op-cf-label-row"><label class="op-label" for="schedule">{{.T.Get "Cron expression"}}</label><a href="https://crontab.guru/" target="_blank" rel="noopener">{{.T.Get "Expression Format"}} {{template "op_icon" "external"}}</a></div>
+                            <input class="op-input op-mono" id="schedule" x-ref="expr" x-model="expr" data-no-live-validate placeholder="30 2 * * *" autocomplete="off" spellcheck="false" :class="schedErr() && 'is-invalid'" :aria-invalid="(!!schedErr()).toString()">
+                            <span class="op-hint" x-show="!schedErr()">{{.T.Get "5 fields: minute hour day month weekday, or a descriptor like @every 2h."}}</span>
                             <span class="op-hint is-invalid" x-show="schedErr()" x-cloak x-text="schedErr()" role="alert"></span>
                         </div>
                         <div class="op-cf-when" :class="schedErr() && 'is-bad'" aria-live="polite" x-show="schedule()">
@@ -181,7 +181,7 @@ function opNewCron(c) {
         <aside class="op-col" style="gap:16px">
             <section class="op-card"><div class="op-card-head"><h2>{{.T.Get "Added to crons.ini"}}</h2></div>
                 <pre class="op-cf-pre" x-text="block()"></pre>
-                <p class="op-hint" style="margin:12px 0 0">{{.T.Get "The cron container reloads after saving, so the job is live right away."}}</p>
+                <p class="op-hint" style="margin:12px 0 0">{{.T.Get "The job is live right after you save it."}}</p>
             </section>
             <section class="op-card"><div class="op-card-head"><h2>{{.T.Get "Good to know"}}</h2></div>
                 <dl class="op-dl"><dt>{{.T.Get "Time zone"}}</dt><dd>{{.TimeZone}}</dd><dt>{{.T.Get "Jobs now"}}</dt><dd>{{len .JobNames}}</dd><dt>{{.T.Get "Output"}}</dt><dd><a class="op-link" href="/cronjobs/logs">{{.T.Get "Logs tab"}}</a></dd></dl>

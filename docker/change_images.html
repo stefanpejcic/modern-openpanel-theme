@@ -52,7 +52,7 @@
     </div>
     <div class="op-empty" x-show="!anyShown()" x-cloak><b>{{.T.Get "Nothing matches"}}</b><span class="op-hint">{{.T.Get "Try another search."}}</span></div>
     {{end}}
-    <div class="op-tfoot"><span>{{len .Rows}} {{.T.Get "services"}}</span><span class="op-hint">{{.T.Get "PHP versions are set per domain under PHP. backup, cron and docker-proxy are kept up to date by OpenPanel."}}</span></div>
+    <div class="op-tfoot"><span>{{len .Rows}} {{.T.Get "services"}}</span><span class="op-hint">{{.T.Get "PHP versions are set per domain under PHP. backup and docker-proxy are kept up to date by OpenPanel."}}</span></div>
 </section>
 
 <div class="op-scrim" x-show="cur" x-cloak @click="cur = null"></div>

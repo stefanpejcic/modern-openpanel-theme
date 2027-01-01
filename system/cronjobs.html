@@ -16,7 +16,7 @@
 {{if eq .View "table"}}
 <script src="{{static "js/cron-times.js"}}"></script>
 <script>
-// the jobs table: search, filters, run times in the cron time zone and last-run failures from ofelia's log lines
+// the jobs table: search, filters, run times in the cron time zone and last-run failures from the log lines
 function cronPage(locale, timeZone, jobs) {
     return {
         searchQuery: '',
@@ -97,7 +97,7 @@ function cronPage(locale, timeZone, jobs) {
         {{else if eq .View "code"}}
         <div class="op-eyebrow">crons.ini</div>
         <h1 class="op-title">{{.T.Get "Crons File Editor"}}</h1>
-        <p class="op-meta">{{.T.Get "Edit every job at once in the file the cron container reads."}}</p>
+        <p class="op-meta">{{.T.Get "Edit every job at once in one file."}}</p>
         {{else if eq .View "logs"}}
         <h1 class="op-title">{{.T.Get "Cron Job Logs"}}</h1>
         <p class="op-meta">{{.T.Get "Output of your cron jobs, newest last. Filter by job to see what a single job did."}}</p>
@@ -129,8 +129,8 @@ function cronPage(locale, timeZone, jobs) {
     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <div>
             <h3 class="op-h">{{.T.Get "Schedule"}} *</h3>
-            <p class="op-meta"><strong>{{.T.Get "Description"}}:</strong> {{.T.Get "When the job should be executed. E.g. every 10 seconds or every night at 1 AM."}}</p>
-            <p class="op-meta"><strong>{{.T.Get "Value"}}:</strong> {{.T.Get "String, see scheduling format of the Go implementation of cron. E.g. @every 10s or 0 0 1 * * * (every night at 1 AM). Note: the format starts with seconds, instead of minutes."}}</p>
+            <p class="op-meta"><strong>{{.T.Get "Description"}}:</strong> {{.T.Get "When the job should be executed. E.g. every 10 minutes or every night at 1 AM."}}</p>
+            <p class="op-meta"><strong>{{.T.Get "Value"}}:</strong> {{.T.Get "Five fields like in crontab, or a shortcut. E.g. @every 10m or 0 1 * * * (every night at 1 AM)."}}</p>
             <p class="op-meta"><strong>{{.T.Get "Default"}}:</strong> {{.T.Get "Required field, no default."}}</p>
         </div>
         <div>
@@ -514,12 +514,12 @@ function confirmDelete(button) {
 <aside class="op-card" aria-label="{{.T.Get "Format"}}">
     <h2 style="margin:0 0 10px;font-size:15px;color:var(--color-heading)">{{.T.Get "One block per job"}}</h2>
     <pre class="op-cron-sample">[job-exec "Name"]
-schedule = 0 0 1 * * *
+schedule = 0 1 * * *
 container = php-fpm-8.3
 command = php -v
 no-overlap</pre>
     <dl class="op-cron-keys">
-        <div><dt>schedule</dt><dd>{{.T.Get "When the job should be executed. The format starts with seconds, or use @every 10s, @daily."}}</dd></div>
+        <div><dt>schedule</dt><dd>{{.T.Get "When it runs. Five fields like in crontab, or a shortcut like @daily or @every 10m."}}</dd></div>
         <div><dt>container</dt><dd>{{.T.Get "Name of the container you want to execute the command in."}}</dd></div>
         <div><dt>command</dt><dd>{{.T.Get "Command you want to run inside the container."}}</dd></div>
         <div><dt>no-overlap</dt><dd>{{.T.Get "Optional. Skip this run if the previous run of this job is still in progress."}}</dd></div>
@@ -601,7 +601,7 @@ function cronFileEditor() {
 
         <div x-show="logsLoading" class="op-empty"><span class="op-hint">{{.T.Get "Fetching logs.."}}</span></div>
         <div x-show="!logsLoading && logsError" x-cloak class="op-alert is-danger">{{template "op_icon" "alert"}}<span x-text="logsError"></span></div>
-        <div x-show="!logsLoading && !logsError && logEntries.length === 0" x-cloak class="op-empty"><b>{{.T.Get "No log entries found."}}</b><span class="op-hint">{{.T.Get "Jobs log here once the cron container runs them."}}</span></div>
+        <div x-show="!logsLoading && !logsError && logEntries.length === 0" x-cloak class="op-empty"><b>{{.T.Get "No log entries found."}}</b><span class="op-hint">{{.T.Get "Jobs log here after their first run."}}</span></div>
 
         <template x-if="!logsLoading && !logsError && logEntries.length > 0">
             <div class="op-table-wrap"><table class="op-table op-cron-logtable">
@@ -647,7 +647,7 @@ function cronLogs(job) {
                 .catch(err => { this.logsError = err.message; })
                 .finally(() => { this.logsLoading = false; });
         },
-        // ofelia lines look like "2026-10-29T09:15:04.123Z common.go:125 ▶ NOTICE message", lines without a time belong to the entry above
+        // scheduler lines look like "2026-10-29T09:15:04.123Z docker-crons ▶ NOTICE message", lines without a time belong to the entry above
         parse(rows) {
             const out = [];
             const re = /^(\d{4}-\d\d-\d\dT[\d:.]+Z?)\s+(?:\S+\s+▶\s+)?([A-Z]+)\s+(.*)$/;
