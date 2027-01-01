@@ -22,11 +22,13 @@
 
 <section id="passkeys-list" class="op-card">
     {{if .Passkeys}}
-    <div class="op-table-wrap"><table class="op-table">
-        <thead><tr><th>{{.T.Get "Name"}}</th><th>{{.T.Get "Added"}}</th><th>{{.T.Get "Last used"}}</th><th class="is-shrink"><span class="sr-only">{{.T.Get "Remove"}}</span></th></tr></thead>
+    {{template "bulk_open" (dict "T" .T "Table" "#passkeys-table" "Endpoint" "/account/passkeys/bulk")}}
+    <div class="op-table-wrap"><table id="passkeys-table" class="op-table">
+        <thead><tr>{{template "bulk_head_checkbox" .}}<th>{{.T.Get "Name"}}</th><th>{{.T.Get "Added"}}</th><th>{{.T.Get "Last used"}}</th><th class="is-shrink"><span class="sr-only">{{.T.Get "Remove"}}</span></th></tr></thead>
         <tbody>
             {{range .Passkeys}}
             <tr>
+                {{template "bulk_row_checkbox" (dict "T" $.T "Key" (print .ID) "Label" .Name "Skip" "")}}
                 <td class="op-cell-title"><div class="op-row-title"><span class="op-file-ico" style="--hue:var(--color-hue-indigo)">{{template "op_icon" "fingerprint"}}</span><div style="min-width:0"><b>{{.Name}}</b></div></div></td>
                 <td data-label="{{$.T.Get "Added"}}"><span class="op-mono" style="font-size:12px">{{.CreatedAt}}</span></td>
                 <td data-label="{{$.T.Get "Last used"}}"><span class="op-mono" style="font-size:12px">{{if .LastUsedAt.Valid}}{{.LastUsedAt.String}}{{else}}{{$.T.Get "Never"}}{{end}}</span></td>
@@ -40,6 +42,8 @@
             {{end}}
         </tbody>
     </table></div>
+    {{template "bulk_bar" .}}
+    </div>
     {{else}}
     <div class="op-empty"><span class="op-ico-tile">{{template "op_icon" "fingerprint"}}</span><b>{{.T.Get "No passkeys registered yet."}}</b><span class="op-hint">{{.T.Get "Add one to sign in with your fingerprint, face or a security key."}}</span></div>
     {{end}}

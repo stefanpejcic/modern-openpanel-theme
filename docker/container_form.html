@@ -312,7 +312,7 @@ function containerForm(init) {
             return out.join('\n');
         },
         copyText(t) {
-            if (navigator.clipboard) navigator.clipboard.writeText(t);
+            copyToClipboard(t);
             if (window.showToast) showToast({{toJSON (.T.Get "Copied")}}, 'success');
         },
         get nextId() { return nextId; },

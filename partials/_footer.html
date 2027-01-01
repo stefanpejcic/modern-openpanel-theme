@@ -10,7 +10,7 @@
     {{end}}
 
     <div class="op-user-wrap" x-data="{ isOpen: false }" @click.away="isOpen = false" @keydown.escape="isOpen = false">
-        <div dir="ltr" id="popup-menu" :class="{ 'hidden': !isOpen }" class="op-menu op-user-menu hidden" role="menu">
+        <div id="popup-menu" :class="{ 'hidden': !isOpen }" class="op-menu op-user-menu hidden" role="menu">
             <div class="op-menu-note">OpenPanel {{.PanelVersion}}</div>
             <hr>
 
@@ -68,7 +68,8 @@
             <a role="menuitem" href="https://community.openpanel.org/t/openpanel" target="_blank" rel="noopener">{{.T.Get "Community Forums"}} <span class="op-menu-ext">{{template "op_icon" "out"}}</span></a>
             <hr>
             {{end}}
-            <button type="button" role="menuitem" id="tour-start-button" @click="isOpen = false; OPTour.start(true)">{{.T.Get "Take the tour"}}</button>
+            {{if .SupportURL}}<a role="menuitem" id="support-link" href="{{.SupportURL}}" target="_blank" rel="noopener noreferrer">{{.T.Get "Support"}} <span class="op-menu-ext">{{template "op_icon" "out"}}</span></a>
+            {{end}}<button type="button" role="menuitem" id="tour-start-button" @click="isOpen = false; OPTour.start(true)">{{.T.Get "Take the tour"}}</button>
             <a role="menuitem" href="/logout">{{.T.Get "Sign out"}}</a>
         </div>
 

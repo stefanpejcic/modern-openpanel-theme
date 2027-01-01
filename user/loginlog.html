@@ -71,14 +71,7 @@
         function copyIPToClipboard(btn) {
             const ip = btn.getAttribute('data-ip');
             const done = () => { if (typeof showToast === 'function') showToast({{toJSON (.T.Get "Copied")}} + ' ' + ip, 'success'); };
-            if (navigator.clipboard) { navigator.clipboard.writeText(ip).then(done); return; }
-            const textarea = document.createElement('textarea');
-            textarea.value = ip;
-            document.body.appendChild(textarea);
-            textarea.select();
-            document.execCommand('copy');
-            document.body.removeChild(textarea);
-            done();
+            copyToClipboard(ip).then(done);
         }
     </script>
 

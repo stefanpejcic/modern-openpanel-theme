@@ -98,7 +98,7 @@
                             <button x-ref="btn" class="op-icon-btn" type="button" :aria-expanded="open.toString()" @click="toggle()" aria-label="{{$.T.Get "Actions for"}} {{.PID}}">{{template "op_icon" "dots"}}</button>
                             <div x-ref="menu" class="op-menu" x-show="open" x-cloak>
                                 <button type="button" @click="full = !full; open = false">{{template "op_icon" "code"}} <span x-text="full ? '{{$.T.Get "Shorten command"}}' : '{{$.T.Get "Show full command"}}'"></span></button>
-                                <button type="button" @click="navigator.clipboard && navigator.clipboard.writeText({{toJSON .CMD}}); open = false">{{template "op_icon" "copy"}} {{$.T.Get "Copy command"}}</button>
+                                <button type="button" @click="copyToClipboard({{toJSON .CMD}}); open = false">{{template "op_icon" "copy"}} {{$.T.Get "Copy command"}}</button>
                                 {{if index $userAllowed "services"}}<a href="/services/{{.Container}}">{{template "op_icon" "info"}} {{$.T.Get "Open service"}}</a>{{end}}
                                 <hr>
                                 <button type="button" class="is-danger" @click="open = false; if (confirm({{toJSON ($.T.Get "Terminate this process?")}} + ' ' + {{toJSON .PID}})) sendPID({{toJSON .PID}}, {{toJSON .Container}}, $el)">{{template "op_icon" "xcircle"}} {{$.T.Get "Terminate"}}</button>

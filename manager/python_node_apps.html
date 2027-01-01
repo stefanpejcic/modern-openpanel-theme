@@ -137,7 +137,7 @@
 
 <section class="op-rt-run" aria-label="{{.T.Get "Start command"}}" x-data>
     <div class="op-rt-run-line"><span class="op-rt-prompt">$</span><code id="op-rt-cmd">{{if .StartCommand}}{{.StartCommand}}{{else if .CustomCmd}}{{.CustomCmd}}{{else if .StartupFile}}{{.StartupFile}}{{else}}{{.T.Get "No start command set"}}{{end}}</code>
-        <button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy start command"}}" @click="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('op-rt-cmd').textContent.trim()); showToast({{toJSON (.T.Get "Copied start command.")}}, 'success')">{{template "op_icon" "copy"}}</button></div>
+        <button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy start command"}}" @click="copyToClipboard(document.getElementById('op-rt-cmd').textContent.trim()); showToast({{toJSON (.T.Get "Copied start command.")}}, 'success')">{{template "op_icon" "copy"}}</button></div>
     <div class="op-rt-run-meta">
         <span><i class="op-rt-dot{{if ne .PM2Status "true"}} is-off{{end}}"></i>{{if eq .PM2Status "true"}}{{.T.Get "Running"}}{{else}}{{.T.Get "Stopped"}}{{end}}</span>
         {{if .Service}}<span>{{.T.Get "service"}} <b>{{.Service}}{{if .Container.Port}}:{{.Container.Port}}{{end}}</b></span>{{end}}
@@ -217,9 +217,9 @@
                     </div>
                     <dl class="op-mgr-kv" x-data>
                         <dt>{{.T.Get "Folder"}}</dt><dd class="op-mono">{{.Docroot}}</dd>
-                        <dd><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy folder path"}}" @click="navigator.clipboard && navigator.clipboard.writeText({{toJSON .Docroot}}); showToast({{toJSON (.T.Get "Copied folder path.")}}, 'success')">{{template "op_icon" "copy"}}</button></dd>
+                        <dd><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy folder path"}}" @click="copyToClipboard({{toJSON .Docroot}}); showToast({{toJSON (.T.Get "Copied folder path.")}}, 'success')">{{template "op_icon" "copy"}}</button></dd>
                         <dt>{{.T.Get "Startup file"}}</dt><dd class="op-mono">{{replace .StartupFile (print .Docroot "/") ""}}</dd>
-                        <dd><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy startup file path"}}" @click="navigator.clipboard && navigator.clipboard.writeText({{toJSON .StartupFile}}); showToast({{toJSON (.T.Get "Copied startup file path.")}}, 'success')">{{template "op_icon" "copy"}}</button></dd>
+                        <dd><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy startup file path"}}" @click="copyToClipboard({{toJSON .StartupFile}}); showToast({{toJSON (.T.Get "Copied startup file path.")}}, 'success')">{{template "op_icon" "copy"}}</button></dd>
                     </dl>
                     {{if .Files}}
                     <ul class="op-mgr-files">

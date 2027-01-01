@@ -32,6 +32,7 @@
                 </dl>
             </section>
 
+{{if .Show.nameservers}}
             <section class="op-card">
                 <div class="op-card-head"><div><h2>{{.T.Get "Nameservers"}}</h2><p class="op-meta">{{.T.Get "Point your domains at these at your registrar."}}</p></div><button class="op-btn op-btn-secondary op-btn-sm" type="button" x-show="ns().length" @click="copy(ns().join('\n'))">{{template "op_icon" "copy"}} {{.T.Get "Copy all"}}</button></div>
                 <div class="op-ns-list" id="nameservers">
@@ -39,18 +40,21 @@
                     <p class="op-meta" x-show="planLoaded && !ns().length" x-cloak>{{.T.Get "No nameservers are set on this server."}}</p>
                 </div>
             </section>
+{{end}}
         </div>
 
+{{if or .Show.mysql .Show.postgresql .Show.mongodb}}
         <section class="op-card">
             <div class="op-card-head"><div><h2>{{.T.Get "Ports"}}</h2><p class="op-meta">{{.T.Get "Inside your sites use the local port. Remote ports reach the database from another server once"}} {{if .UserAllowed.remote_mysql}}<a href="/mysql/remote-mysql">{{.T.Get "Remote Access"}}</a>{{else}}{{.T.Get "Remote Access"}}{{end}} {{.T.Get "is on."}}</p></div></div>
             <div class="op-ports">
-                <div class="op-port-row"><b>MySQL / MariaDB</b><span class="op-port"><span class="op-badge">{{.T.Get "local"}}</span><span class="op-mono">3306</span><button class="op-icon-btn" type="button" @click="copy('3306')" aria-label="{{.T.Get "Copy"}} 3306">{{template "op_icon" "copy"}}</button></span><span class="op-port"><span class="op-badge">{{.T.Get "remote"}}</span><span class="op-mono" id="remote_mysql_port" x-text="ports.remote_mysql_port || '–'"></span><button class="op-icon-btn" type="button" x-show="ports.remote_mysql_port" @click="copy(String(ports.remote_mysql_port))" aria-label="{{.T.Get "Copy remote MySQL port"}}">{{template "op_icon" "copy"}}</button></span></div>
-                <div class="op-port-row"><b>PostgreSQL</b><span class="op-port"><span class="op-badge">{{.T.Get "local"}}</span><span class="op-mono">5432</span><button class="op-icon-btn" type="button" @click="copy('5432')" aria-label="{{.T.Get "Copy"}} 5432">{{template "op_icon" "copy"}}</button></span><span class="op-port"><span class="op-badge">{{.T.Get "remote"}}</span><span class="op-mono" id="remote_postgres_port" x-text="ports.remote_postgres_port || '–'"></span><button class="op-icon-btn" type="button" x-show="ports.remote_postgres_port" @click="copy(String(ports.remote_postgres_port))" aria-label="{{.T.Get "Copy remote PostgreSQL port"}}">{{template "op_icon" "copy"}}</button></span></div>
-                {{if index .UserAllowed "mongodb"}}
+                {{if .Show.mysql}}<div class="op-port-row"><b>MySQL / MariaDB</b><span class="op-port"><span class="op-badge">{{.T.Get "local"}}</span><span class="op-mono">3306</span><button class="op-icon-btn" type="button" @click="copy('3306')" aria-label="{{.T.Get "Copy"}} 3306">{{template "op_icon" "copy"}}</button></span>{{if .Show.remote_mysql}}<span class="op-port"><span class="op-badge">{{.T.Get "remote"}}</span><span class="op-mono" id="remote_mysql_port" x-text="ports.remote_mysql_port || '–'"></span><button class="op-icon-btn" type="button" x-show="ports.remote_mysql_port" @click="copy(String(ports.remote_mysql_port))" aria-label="{{.T.Get "Copy remote MySQL port"}}">{{template "op_icon" "copy"}}</button></span>{{end}}</div>{{end}}
+                {{if .Show.postgresql}}<div class="op-port-row"><b>PostgreSQL</b><span class="op-port"><span class="op-badge">{{.T.Get "local"}}</span><span class="op-mono">5432</span><button class="op-icon-btn" type="button" @click="copy('5432')" aria-label="{{.T.Get "Copy"}} 5432">{{template "op_icon" "copy"}}</button></span>{{if .Show.remote_postgresql}}<span class="op-port"><span class="op-badge">{{.T.Get "remote"}}</span><span class="op-mono" id="remote_postgres_port" x-text="ports.remote_postgres_port || '–'"></span><button class="op-icon-btn" type="button" x-show="ports.remote_postgres_port" @click="copy(String(ports.remote_postgres_port))" aria-label="{{.T.Get "Copy remote PostgreSQL port"}}">{{template "op_icon" "copy"}}</button></span>{{end}}</div>{{end}}
+                {{if .Show.mongodb}}
                 <div class="op-port-row"><b>MongoDB</b><span class="op-port"><span class="op-badge">{{.T.Get "local"}}</span><span class="op-mono">27017</span><button class="op-icon-btn" type="button" @click="copy('27017')" aria-label="{{.T.Get "Copy"}} 27017">{{template "op_icon" "copy"}}</button></span><span class="op-port op-muted">{{.T.Get "local only"}}</span></div>
                 {{end}}
             </div>
         </section>
+{{end}}
     </div>
 
     <!-- Hosting Plan -->
@@ -67,14 +71,16 @@
             </div>
         </section>
 
+{{if or .Show.domains .Show.websites .Show.databases .Show.emails .Show.ftp}}
         <div class="op-eyebrow op-sec-label">{{.T.Get "Plan limits"}}</div>
         <section class="op-kpis op-kpis-auto" aria-label="{{.T.Get "Plan limits"}}">
-            {{template "plan_usage_kpi" (dict "T" .T "Icon" "globe" "Label" "Domains" "Key" "plan_domains_limit" "Use" "domains")}}
-            {{template "plan_usage_kpi" (dict "T" .T "Icon" "browser" "Label" "Websites" "Key" "plan_websites_limit" "Use" "websites")}}
-            {{template "plan_usage_kpi" (dict "T" .T "Icon" "db" "Label" "Databases" "Key" "plan_db_limit" "Use" "databases")}}
+            {{if .Show.domains}}{{template "plan_usage_kpi" (dict "T" .T "Icon" "globe" "Label" "Domains" "Key" "plan_domains_limit" "Use" "domains")}}{{end}}
+            {{if .Show.websites}}{{template "plan_usage_kpi" (dict "T" .T "Icon" "browser" "Label" "Websites" "Key" "plan_websites_limit" "Use" "websites")}}{{end}}
+            {{if .Show.databases}}{{template "plan_usage_kpi" (dict "T" .T "Icon" "db" "Label" "Databases" "Key" "plan_db_limit" "Use" "databases")}}{{end}}
             {{if index .UserAllowed "emails"}}{{template "plan_usage_kpi" (dict "T" .T "Icon" "mail" "Label" "Email accounts" "Key" "plan_email_limit" "Use" "emails")}}{{end}}
             {{if index .UserAllowed "ftp"}}{{template "plan_usage_kpi" (dict "T" .T "Icon" "folder" "Label" "FTP accounts" "Key" "plan_ftp_limit" "Use" "ftp")}}{{end}}
         </section>
+{{end}}
 
         <div class="op-eyebrow op-sec-label">{{.T.Get "Resource limits"}}</div>
         <section class="op-kpis op-kpis-auto" aria-label="{{.T.Get "Resource limits"}}">

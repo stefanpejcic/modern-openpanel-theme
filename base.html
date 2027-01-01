@@ -5,7 +5,7 @@
 * Copyright 2023-2026 Stefan Pejcic <stefan@pejcic.rs>
 * Licensed under MIT
 -->
-<html lang="en" class="h-full" style="color-scheme: " dir="{{.PanelDir}}">
+<html lang="{{if .Lang}}{{.Lang}}{{else}}en{{end}}" class="h-full" style="color-scheme: " dir="{{.PanelDir}}">
 
 <head>
     <meta charset="utf-8" />
@@ -28,7 +28,7 @@
     <style>@media (max-width:639px){#toast-container{left:50%;bottom:1rem;transform:translateX(-50%);width:calc(100% - 2rem);max-width:28rem}}</style>
     <script>(function(){const sidebarState=sessionStorage.getItem('sidebarOpen');const isMobile=window.innerWidth<1024;let isOpen=sidebarState===null?!isMobile:sidebarState==='true';if(isOpen){document.documentElement.classList.add('sidebar-open');}else{document.documentElement.classList.remove('sidebar-open');}})();</script>
     <style>@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('{{static "vendor/fonts/inter/inter-700-latin.woff2"}}') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
-    <style>#sidebar{display:none}.sidebar-open #sidebar{display:flex}@media (min-width:1024px){#main_header,#no_margin_for_iframe{transition:margin .2s ease-in-out}.sidebar-open #main_header,.sidebar-open #no_margin_for_iframe{margin-left:248px}}html.sidebar-open button[onclick="toggleSidebar()"]{cursor:w-resize}html:not(.sidebar-open) button[onclick="toggleSidebar()"]{cursor:e-resize}</style>
+    <style>#sidebar{display:none}.sidebar-open #sidebar{display:flex}@media (min-width:1024px){#main_header,#no_margin_for_iframe{transition:margin .2s ease-in-out}.sidebar-open #main_header,.sidebar-open #no_margin_for_iframe{margin-inline-start:248px}}html.sidebar-open button[onclick="toggleSidebar()"]{cursor:w-resize}html:not(.sidebar-open) button[onclick="toggleSidebar()"]{cursor:e-resize}</style>
 
     <!-- form-submission loading indicator, shared by any page with a #toAddActive .CrawlerStatusCard -->
     <style>
@@ -57,7 +57,7 @@
     </style>
 
     <link rel="stylesheet" href="{{static "vendor/bootstrap-icons/bootstrap-icons.css"}}">
-    <link rel="stylesheet" href="{{static "dist/output.css"}}">
+    <link rel="stylesheet" href="{{if eq .PanelDir "rtl"}}{{static "dist/output.rtl.css"}}{{else}}{{static "dist/output.css"}}{{end}}">
     <link rel="stylesheet" href="{{static "css/op.css"}}">
     <script src="{{static "js/op-kit.js"}}"></script>
     <link rel="stylesheet" href="{{static "vendor/driverjs/driver.min.css"}}">
@@ -412,7 +412,7 @@ document.addEventListener('submit', (e) => {
             <a href="/dashboard"><img src="{{if .LogoDark}}{{.LogoDark}}{{else}}{{.Logo}}{{end}}" id="logo_image" alt="{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}"></a>
             {{else}}
             <span class="op-brand">
-                <span id="logo_openpanel_icon"><svg viewBox="0 0 213 215" aria-hidden="true"><g transform="translate(0,215) scale(0.1,-0.1)" fill="currentColor"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"></path></g></svg></span>
+                {{if or (not .BrandName) (eq .BrandName "OpenPanel")}}<span id="logo_openpanel_icon"><svg viewBox="0 0 213 215" aria-hidden="true"><g transform="translate(0,215) scale(0.1,-0.1)" fill="currentColor"><path d="M990 2071 c-39 -13 -141 -66 -248 -129 -53 -32 -176 -103 -272 -158 -206 -117 -276 -177 -306 -264 -17 -50 -19 -88 -19 -460 0 -476 0 -474 94 -568 55 -56 124 -98 604 -369 169 -95 256 -104 384 -37 104 54 532 303 608 353 76 50 126 113 147 184 8 30 12 160 12 447 0 395 -1 406 -22 461 -34 85 -98 138 -317 264 -104 59 -237 136 -295 170 -153 90 -194 107 -275 111 -38 2 -81 0 -95 -5z m205 -561 c66 -38 166 -95 223 -127 l102 -58 0 -262 c0 -262 0 -263 -22 -276 -13 -8 -52 -31 -88 -51 -36 -21 -126 -72 -200 -115 l-135 -78 -3 261 -3 261 -166 95 c-91 52 -190 109 -219 125 -30 17 -52 34 -51 39 3 9 424 256 437 255 3 0 59 -31 125 -69z"></path></g></svg></span>{{end}}
                 <span id="logo_brand_name"><a href="/" id="hostname">{{if .BrandName}}{{.BrandName}}{{else}}OpenPanel{{end}}</a></span>
             </span>
             {{end}}

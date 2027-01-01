@@ -20,7 +20,7 @@
     </section>
 
     {{if not .IsLitespeed}}
-    <template x-for="d in domains.filter(d => d.level === 'unsupported')" :key="d.d">
+    <template x-for="d in outdated()" :key="d.d">
         <div class="op-alert is-warning" role="status">{{template "op_icon" "alert"}}
             <span><b x-text="d.d"></b> {{.T.Get "runs PHP"}} <span x-text="d.v"></span>{{.T.Get ", which no longer gets security patches."}}</span>
             <form method="POST" action="/php/domains" x-show="installed(def) && def !== d.v" @submit="phpBusyForm($el, i18n.busy, d.d, d.v, def)">
@@ -31,6 +31,7 @@
                 <input type="hidden" name="redirect_to" :value="'/php/wizard?v=' + def + '&tab=domains'">
                 <button class="op-btn op-btn-secondary op-btn-sm" type="submit">{{template "op_icon" "swap"}} <span x-text="{{toJSON (.T.Get "Move to PHP")}} + ' ' + def"></span></button>
             </form>
+            <button type="button" class="op-icon-btn" @click="hideOutdated(d)" title="{{.T.Get "Dismiss"}}" :aria-label="{{toJSON (.T.Get "Dismiss")}} + ' ' + d.d">{{template "op_icon" "x"}}</button>
         </div>
     </template>
     {{end}}
@@ -236,6 +237,18 @@ function phpWizard(cfg) {
             this.load();
         },
         firstTab() { return cfg.ext ? 'extensions' : cfg.opts ? 'options' : 'domains'; },
+        // closing a notice hides it for 30 days, or until the domain runs another old version
+        outdatedHidden: (() => { try { return JSON.parse(localStorage.getItem('php_outdated_dismissed')) || {}; } catch (e) { return {}; } })(),
+        outdated() {
+            const hidden = Date.now() - (this.outdatedHidden.at || 0) < 30 * 24 * 60 * 60 * 1000 ? this.outdatedHidden.domains || [] : [];
+            return this.domains.filter(d => d.level === 'unsupported' && !hidden.includes(d.d + ' ' + d.v));
+        },
+        hideOutdated(d) {
+            const left = this.outdated().map(o => o.d);
+            const domains = this.domains.filter(o => o.level === 'unsupported' && (o === d || !left.includes(o.d))).map(o => o.d + ' ' + o.v);
+            this.outdatedHidden = { at: Date.now(), domains };
+            try { localStorage.setItem('php_outdated_dismissed', JSON.stringify(this.outdatedHidden)); } catch (e) {}
+        },
         ver(v) { return this.versions.find(x => x.v === v) || {}; },
         installed(v) { return !!this.ver(v).installed; },
         on(v) { return this.domains.filter(d => d.v === v); },

@@ -25,7 +25,27 @@
         </select>
     </label>{{end}}
 
-{{if not .Domain}}
+{{if and (not .Domain) .Picks}}
+    {{template "bulk_open" (dict "T" .T "Table" "#domain-list-table" "Endpoint" "/emails/default/bulk")}}
+    <div class="op-table-wrap" style="margin-top:18px"><table id="domain-list-table" class="op-table">
+        <thead><tr>{{template "bulk_head_checkbox" .}}<th>{{.T.Get "Domain"}}</th><th>{{.T.Get "Delivers to"}}</th><th class="is-shrink"><span class="sr-only">{{.T.Get "Actions"}}</span></th></tr></thead>
+        <tbody>
+            {{range .Picks}}
+            {{$skip := .BulkSkip}}{{if hasSuffix .Domain ".onion"}}{{$skip = "*"}}{{end}}
+            <tr>
+                {{template "bulk_row_checkbox" (dict "T" $.T "Key" .Domain "Label" .Domain "Skip" $skip)}}
+                <td class="op-cell-title"><b class="punycode">{{.Domain}}</b></td>
+                <td data-label="{{$.T.Get "Delivers to"}}">{{if .Detail}}<span class="op-mono" style="overflow-wrap:anywhere">{{.Detail}}</span>{{else}}<span class="op-hint">{{$.T.Get "Not set"}}</span>{{end}}</td>
+                <td class="is-shrink"><a href="/emails/default/{{.Domain}}" class="op-btn op-btn-secondary op-btn-sm">{{$.T.Get "Edit"}}</a></td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table></div>
+    {{template "bulk_bar" .}}
+    </div>
+</section>
+</div>
+{{else if not .Domain}}
     <div class="op-empty"><span class="op-ico-tile">{{template "op_icon" "mail"}}</span><b>{{.T.Get "Pick a domain"}}</b><span class="op-hint">{{.T.Get "Each domain has its own catch-all rule."}}</span></div>
 </section>
 </div>

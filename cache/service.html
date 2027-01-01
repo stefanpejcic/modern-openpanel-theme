@@ -63,7 +63,7 @@
             </dl>
             {{with .PingCommand}}
             <div style="margin-top:12px" x-data="{ copied: false }">
-                <button class="op-cmd" type="button" title="{{$.T.Get "Copy"}}" @click="navigator.clipboard && navigator.clipboard.writeText($el.querySelector('code').textContent).then(() => { copied = true; setTimeout(() => copied = false, 1500) })">
+                <button class="op-cmd" type="button" title="{{$.T.Get "Copy"}}" @click="copyToClipboard($el.querySelector('code').textContent).then(() => { copied = true; setTimeout(() => copied = false, 1500) })">
                     <span x-show="!copied">{{template "op_icon" "copy"}}</span><span x-show="copied" x-cloak>{{template "op_icon" "check"}}</span><code>{{.}}</code>
                 </button>
             </div>

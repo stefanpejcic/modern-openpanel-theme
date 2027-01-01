@@ -94,7 +94,7 @@
             {{end}}
             <dl class="op-mgr-kv" x-data>
                 <dt>{{.T.Get "Folder"}}</dt><dd class="op-mono">{{.Docroot}}</dd>
-                <dd><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy folder path"}}" @click="navigator.clipboard && navigator.clipboard.writeText({{toJSON .Docroot}}); showToast({{toJSON (.T.Get "Copied folder path.")}}, 'success')">{{template "op_icon" "copy"}}</button></dd>
+                <dd><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy folder path"}}" @click="copyToClipboard({{toJSON .Docroot}}); showToast({{toJSON (.T.Get "Copied folder path.")}}, 'success')">{{template "op_icon" "copy"}}</button></dd>
                 <dt>{{.T.Get "Folder size"}}</dt><dd class="op-mono" id="filesSize">{{.T.Get "Calculating.."}}</dd><dd></dd>
             </dl>
             {{if or .UserAllowed.disk_usage .UserAllowed.inodes .UserAllowed.ftp}}

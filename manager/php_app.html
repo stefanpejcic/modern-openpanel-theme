@@ -21,7 +21,7 @@
         <div style="min-width:0">
             <div class="op-eyebrow">{{.T.Get "PHP application"}}</div>
             <h1 class="op-title">{{.CurrentDomain}}</h1>
-            <p class="op-meta op-sp-url" x-data><a class="op-link" href="https://{{.CurrentDomain}}" target="_blank" rel="noopener">https://{{.CurrentDomain}}</a><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy site address"}}" @click="navigator.clipboard && navigator.clipboard.writeText('https://{{.CurrentDomain}}'); showToast({{toJSON (.T.Get "Copied site address.")}}, 'success')">{{template "op_icon" "copy"}}</button></p>
+            <p class="op-meta op-sp-url" x-data><a class="op-link" href="https://{{.CurrentDomain}}" target="_blank" rel="noopener">https://{{.CurrentDomain}}</a><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy site address"}}" @click="copyToClipboard('https://{{.CurrentDomain}}'); showToast({{toJSON (.T.Get "Copied site address.")}}, 'success')">{{template "op_icon" "copy"}}</button></p>
         </div>
     </div>
 
@@ -66,7 +66,7 @@
                     <div><h2>{{.T.Get "Files"}}</h2><p class="op-hint">{{.T.Get "Composer and the web server both work from this folder."}}</p></div>
                     {{if .UserAllowed.filemanager}}<a class="op-btn op-btn-secondary op-btn-sm" href="/files/{{replace .Docroot "/var/www/html/" ""}}">{{template "op_icon" "folder"}} {{.T.Get "Open in File Manager"}}</a>{{end}}
                 </div>
-                <div class="op-sp-path" x-data><span class="op-mono">{{.Docroot}}</span><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy folder path"}}" @click="navigator.clipboard && navigator.clipboard.writeText({{toJSON .Docroot}}); showToast({{toJSON (.T.Get "Copied folder path.")}}, 'success')">{{template "op_icon" "copy"}}</button></div>
+                <div class="op-sp-path" x-data><span class="op-mono">{{.Docroot}}</span><button type="button" class="op-icon-btn" aria-label="{{.T.Get "Copy folder path"}}" @click="copyToClipboard({{toJSON .Docroot}}); showToast({{toJSON (.T.Get "Copied folder path.")}}, 'success')">{{template "op_icon" "copy"}}</button></div>
                 {{if .Files}}
                 <ul class="op-mgr-files op-sp-tree">
                     {{range .Files}}<li class="{{if .Dir}}is-dir{{end}}">{{if .Dir}}{{template "op_icon" "folder"}}{{else}}{{template "op_icon" "file"}}{{end}}<span>{{.Name}}{{if .Dir}}/{{end}}</span><span class="op-mono">{{if .Dir}}{{.Modified}}{{else}}{{.Size}}{{end}}</span></li>{{end}}
@@ -253,7 +253,7 @@ function loadPHPAppLogs() {
 
 function copyPHPAppLogs() {
     if (!window.__phpAppLogs) return;
-    navigator.clipboard && navigator.clipboard.writeText(window.__phpAppLogs);
+    copyToClipboard(window.__phpAppLogs);
     showToast({{toJSON (.T.Get "Logs copied to clipboard.")}}, 'success');
 }
 

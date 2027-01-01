@@ -70,7 +70,7 @@ function opDeliverability() {
         tone(st) { return { ok: 'is-success', missing: 'is-danger', mismatch: 'is-warning', wrong_ip: 'is-warning' }[st] || 'is-muted'; },
         label(st) { return { ok: 'OK', missing: {{toJSON (.T.Get "Missing")}}, mismatch: {{toJSON (.T.Get "Mismatch")}}, wrong_ip: {{toJSON (.T.Get "Wrong IP")}} }[st] || st; },
         bad() { return this.d ? this.keys.filter(k => this.d[k].status !== 'ok').length : 0; },
-        copy(t) { navigator.clipboard && navigator.clipboard.writeText(t); this.toast = {{toJSON (.T.Get "Copied.")}}; setTimeout(() => this.toast = '', 2000); },
+        copy(t) { copyToClipboard(t); this.toast = {{toJSON (.T.Get "Copied.")}}; setTimeout(() => this.toast = '', 2000); },
     };
 }
 </script>

@@ -253,7 +253,7 @@ function opMigrate() {
             body.append('csrf_token', csrf);
             this.post('/emails/migrate/cancel', body).then(d => { if (d.error) showToast(d.error, 'error'); this.refresh(); }).catch(() => showToast(this.i18n.error, 'error'));
         },
-        copyLog() { navigator.clipboard && navigator.clipboard.writeText(this.log); this.say(this.i18n.copied); },
+        copyLog() { copyToClipboard(this.log); this.say(this.i18n.copied); },
     };
 }
 </script>
