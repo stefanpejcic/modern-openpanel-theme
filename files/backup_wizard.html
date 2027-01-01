@@ -8,7 +8,7 @@
     <div class="op-page-head">
         <div>
             <h1 class="op-title">{{.T.Get "Backup Wizard"}}</h1>
-            <p class="op-meta">{{.T.Get "Create and download backups of your account."}}</p>
+            <p class="op-meta">{{.T.Get "One archive of the whole account, made when you ask for it, to download or move to another server."}}{{if .UserAllowed.backups}} {{.T.Get "For backups on a schedule, and to restore single files, databases or mailboxes, use"}} <a href="/backups/list">{{.T.Get "Backups"}}</a>.{{end}}</p>
         </div>
     </div>
 

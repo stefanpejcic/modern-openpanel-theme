@@ -32,6 +32,12 @@
         </div></template>
     </section>
 
+    {{/* only when the DNS is at another provider, otherwise the server publishes them itself */}}
+    <section class="op-card" id="recordsToAdd" x-show="d.dns && d.dns.status === 'external' && todo().length">
+        <div class="op-card-head"><h2 x-text="todo().length === 1 ? {{toJSON (.T.Get "Add 1 record at your DNS provider")}} : {{toJSON (.T.Get "Add %d records at your DNS provider")}}.replace('%d', todo().length)"></h2><button type="button" id="copyRecordsBtn" class="op-btn op-btn-secondary op-btn-sm" @click="copy(todoText())">{{.T.Get "Copy all"}}</button></div>
+        <pre class="op-mono" style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px" x-text="todoText()"></pre>
+    </section>
+
     <template x-for="k in keys" :key="k"><section class="op-card" :aria-label="k.toUpperCase()">
         <div class="op-card-head"><div><h2 style="display:flex;align-items:center;gap:10px"><span x-text="k.toUpperCase()"></span> <span class="op-status" :class="tone(d[k].status)" x-text="label(d[k].status)"></span></h2><p class="op-meta" x-text="about[k]"></p></div></div>
         <div class="op-deliv-grid">
@@ -70,6 +76,8 @@ function opDeliverability() {
         tone(st) { return { ok: 'is-success', missing: 'is-danger', mismatch: 'is-warning', wrong_ip: 'is-warning' }[st] || 'is-muted'; },
         label(st) { return { ok: 'OK', missing: {{toJSON (.T.Get "Missing")}}, mismatch: {{toJSON (.T.Get "Mismatch")}}, wrong_ip: {{toJSON (.T.Get "Wrong IP")}} }[st] || st; },
         bad() { return this.d ? this.keys.filter(k => this.d[k].status !== 'ok').length : 0; },
+        todo() { return this.d ? this.keys.map(k => this.d[k]).filter(rec => ['missing', 'mismatch', 'wrong_ip'].includes(rec.status) && rec.expected) : []; },
+        todoText() { return this.todo().map(rec => {{toJSON (.T.Get "Type")}} + ': ' + rec.type + '\n' + {{toJSON (.T.Get "Name")}} + ': ' + rec.name + '\n' + {{toJSON (.T.Get "Value")}} + ': ' + rec.expected).join('\n\n'); },
         copy(t) { copyToClipboard(t); this.toast = {{toJSON (.T.Get "Copied.")}}; setTimeout(() => this.toast = '', 2000); },
     };
 }

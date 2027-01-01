@@ -31,6 +31,7 @@
                         <li class="p-1" :class="{'op-selected': activeIndex === index}" x-html="item.html"></li>
                     </template>
                 </ul>
+                <p class="absolute p-3 z-50 op-surface" style="top: 100%; width: 100%; right: 0px" role="status" id="searchEmpty" x-show="searchedFor && !dropdownItems.length">{{.T.Get "No results for"}} “<span x-text="searchedFor"></span>”</p>
             </div>
         </div>
     </form>
@@ -83,6 +84,8 @@ function searchComponent() {
         activeIndex: -1,
         debounceTimer: null,
         searchRequestId: 0,
+        pending: 0,
+        searchedFor: '',
         isOpen: false,
         openSearch() {
             this.isOpen = true;
@@ -93,6 +96,8 @@ function searchComponent() {
         closeSearch() {
             this.isOpen = false;
             this.searchText = '';
+            this.searchedFor = '';
+            this.searchRequestId++;
             this.dropdownItems = [];
             this.activeIndex = -1;
         },
@@ -109,6 +114,8 @@ function searchComponent() {
         },
         fetchResults() {
             clearTimeout(this.debounceTimer);
+            this.searchRequestId++;
+            this.searchedFor = '';
 
             const searchLower = this.searchText.toLowerCase();
             if (!searchLower) {
@@ -129,6 +136,10 @@ function searchComponent() {
         },
         performSearch(searchLower) {
             const requestId = ++this.searchRequestId;
+            this.searchedFor = '';
+            this.pending = 1 + (isEnterprise ? 1 : 0) + entityTypes.length;
+            // says there is nothing only after every answer is in
+            const done = () => { if (requestId === this.searchRequestId && --this.pending === 0) this.searchedFor = this.searchText.trim(); };
             // names come from the account (cron comments, database names) and item.html goes through x-html
             const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             this.moduleItems = [];
@@ -140,9 +151,11 @@ function searchComponent() {
             fetch('/json/search/features').then(r => r.json()).then(features => {
                 if (requestId !== this.searchRequestId) return;
                 const items = [];
+                const fold = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const words = fold(searchLower).split(/\s+/).filter(Boolean);
                 features.forEach(item => {
-                    const name = item.name || '';
-                    if (name.toLowerCase().includes(searchLower)) {
+                    const name = item.name || '', all = fold(name + ' ' + item.keywords + ' ' + item.description);
+                    if (words.every(w => all.includes(w))) {
                         items.push({
                             id: name,
                             link: item.link,
@@ -159,7 +172,7 @@ function searchComponent() {
                 });
                 this.moduleItems = items;
                 this.renderDropdown();
-            }).catch(() => {});
+            }).catch(() => {}).finally(done);
 
             // WEBSITES — appended to the entity section as soon as it resolves
             if (isEnterprise) {
@@ -187,7 +200,7 @@ function searchComponent() {
                     if (!items.length) return;
                     this.entityItems = [...this.entityItems, ...items];
                     this.renderDropdown();
-                }).catch(() => {});
+                }).catch(() => {}).finally(done);
             }
 
             // ENTERPRISE ENTITIES (databases, users, domains, emails, ftp, containers,
@@ -221,7 +234,7 @@ function searchComponent() {
                         this.entityItems = [...this.entityItems, ...items];
                         this.renderDropdown();
                     })
-                    .catch(() => {});
+                    .catch(() => {}).finally(done);
             });
         }
     }

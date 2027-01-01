@@ -91,6 +91,12 @@
                     <span class="op-hint" id="passwordHint">{{.T.Get "Type the new password again."}}</span>
                     <span class="op-hint is-danger" id="passwordError" style="display:none;">{{.T.Get "Passwords do not match."}}</span>
                 </div>
+                {{/* no .AskPassword check, older OpenPanel doesn't have the field and ignores what is typed here */}}
+                <div class="op-field">
+                    <label for="current_password" class="op-label">{{.T.Get "Current password"}}</label>
+                    <input type="password" id="current_password" name="current_password" class="op-input" autocomplete="current-password" aria-describedby="current-password-help">
+                    <span class="op-hint" id="current-password-help">{{.T.Get "Needed for a new email address or a new password. You can leave it empty right after logging in with a passkey or from your hosting account."}}</span>
+                </div>
             </div>
             <div class="op-form-foot">
                 <button type="reset" class="op-btn op-btn-secondary">{{.T.Get "Cancel"}}</button>

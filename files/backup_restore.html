@@ -392,7 +392,7 @@
                             </span>
                         </template>
                     </div>
-                    <p class="op-meta">{{.T.Get "Restore or download backups from destination."}}</p>
+                    <p class="op-meta">{{.T.Get "Scheduled backups, to restore or download everything or only one file, database or mailbox."}}{{if .UserAllowed.backup_wizard}} {{.T.Get "For one archive of the whole account right now, use"}} <a href="/backup-wizard">{{.T.Get "Backup Wizard"}}</a>.{{end}}</p>
                 </div>
                 <div class="flex flex-none items-center justify-center gap-2 px-2 sm:justify-end sm:px-0">
                     <form method="post" action="">

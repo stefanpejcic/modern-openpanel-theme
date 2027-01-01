@@ -367,6 +367,7 @@ function exportModal(dbName) {
         </tbody>
             </table>
         </div>
+        <div class="op-empty" hidden data-no-match="#databases-table" role="status"><b>{{.T.Get "Nothing matches."}}</b><button type="button" class="op-btn op-btn-secondary op-btn-sm" @click="searchQuery = ''">{{.T.Get "Show all"}}</button></div>
         <div class="op-tfoot"><span>{{.T.Get "Total databases:"}} {{.UserDatabaseCount}}</span></div>
 
 {{template "bulk_bar" .}}
@@ -667,6 +668,7 @@ if (window.registerShortcut) registerShortcut(['N'], {{toJSON (.T.Get "Add new d
 
 </section>
 
+<script defer src="{{static "js/no-match.js"}}"></script>
 <!-- END templates/mysql/databases.html -->
 {{end}}
 
