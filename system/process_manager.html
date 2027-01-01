@@ -84,7 +84,8 @@
         {{$userAllowed := .UserAllowed}}
         {{range .ProcessData}}
                     <tr x-data="{ full: false }" data-row-check x-show="(container === '' || container === {{toJSON .Container}}) && (searchQuery === '' || {{toJSON .Container}}.toLowerCase().includes(searchQuery.toLowerCase()) || {{toJSON .PID}}.toLowerCase().includes(searchQuery.toLowerCase()) || {{toJSON .CMD}}.toLowerCase().includes(searchQuery.toLowerCase()))" class="domain_row">
-{{template "bulk_row_checkbox" (dict "T" $.T "Key" (printf "%s/%v" .Container .PID) "Label" (printf "%s %v" .Container .PID))}}
+{{$skip := ""}}{{if eq .PID "1"}}{{$skip = "kill"}}{{end}}
+{{template "bulk_row_checkbox" (dict "T" $.T "Key" (printf "%s/%v" .Container .PID) "Label" (printf "%s %v" .Container .PID) "Skip" $skip)}}
                         <td x-show="columns.container" data-sort-col="container">{{if or (index $userAllowed "services") (index $userAllowed "docker")}}<a class="op-tag" href="/{{if index $userAllowed "services"}}services/{{.Container}}{{else}}containers{{end}}">{{.Container}}</a>{{else}}<span class="op-tag">{{.Container}}</span>{{end}}</td>
                         <td x-show="columns.uid" data-label="{{$.T.Get "User"}}" data-sort-col="uid"><span class="op-mono">{{.UID}}</span></td>
                         <td x-show="columns.pid" data-label="{{$.T.Get "PID"}}" class="is-num" data-sort-col="pid"><span class="op-mono">{{.PID}}</span></td>
@@ -100,8 +101,10 @@
                                 <button type="button" @click="full = !full; open = false">{{template "op_icon" "code"}} <span x-text="full ? '{{$.T.Get "Shorten command"}}' : '{{$.T.Get "Show full command"}}'"></span></button>
                                 <button type="button" @click="copyToClipboard({{toJSON .CMD}}); open = false">{{template "op_icon" "copy"}} {{$.T.Get "Copy command"}}</button>
                                 {{if index $userAllowed "services"}}<a href="/services/{{.Container}}">{{template "op_icon" "info"}} {{$.T.Get "Open service"}}</a>{{end}}
+                                {{if ne .PID "1"}}
                                 <hr>
                                 <button type="button" class="is-danger" @click="open = false; if (confirm({{toJSON ($.T.Get "Terminate this process?")}} + ' ' + {{toJSON .PID}})) sendPID({{toJSON .PID}}, {{toJSON .Container}}, $el)">{{template "op_icon" "xcircle"}} {{$.T.Get "Terminate"}}</button>
+                                {{end}}
                             </div>
                         </td>
                     </tr>

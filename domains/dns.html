@@ -583,7 +583,7 @@ document.getElementById('save_zone_button').addEventListener('click', function()
     <div class="op-sheet" role="dialog" aria-modal="true" aria-labelledby="reset-zone-title" x-show="reset" x-cloak @keydown.escape.window="reset = false">
         <h2 id="reset-zone-title">{{.T.Get "Confirm DNS zone reset"}}</h2>
         <p class="op-meta">{{.T.Get "Are you sure you want to reset the DNS zone for this domain?"}}</p>
-        <p class="op-meta">{{.T.Get "This acton is irreversible and will delete all existing DNS records, then restore the default zone records."}}</p>
+        <p class="op-meta">{{.T.Get "This action is irreversible and will delete all existing DNS records, then restore the default zone records."}}</p>
         <form action="/domains/restart-dns-zone/{{.Domain}}" method="post" class="op-actions" style="margin-top:20px">
             <input type="hidden" name="csrf_token" value="{{.CSRFToken}}"/>
             <button class="op-btn op-btn-secondary" type="button" @click="reset = false">{{.T.Get "Cancel"}}</button>
